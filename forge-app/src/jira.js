@@ -39,14 +39,14 @@ function apiError(result, fallback) {
 export async function getBaseUrl() {
   const cached = await storage.get("vc:baseUrl");
   if (cached) return cached;
-  const result = await jiraJson("/rest/api/3/serverInfo");
+  const result = await jiraJson(route`/rest/api/3/serverInfo`);
   if (!result.ok || !result.data?.baseUrl) throw apiError(result, "Cannot reach Jira");
   await storage.set("vc:baseUrl", result.data.baseUrl);
   return result.data.baseUrl;
 }
 
 export async function listProjects() {
-  const result = await jiraJson("/rest/api/3/project");
+  const result = await jiraJson(route`/rest/api/3/project`);
   if (!result.ok) throw apiError(result, "Cannot list Jira projects");
   return (Array.isArray(result.data) ? result.data : [])
     .filter((p) => p && p.key)
@@ -97,19 +97,19 @@ async function createDefectIssue(projectKey, issueType, defect, inspection, base
     project: { key: projectKey },
     issuetype: issueType.id ? { id: issueType.id } : { name: issueType.name },
     summary: defectSummary(defect),
-    description: buildAdf(enriched, inspection.id),
+    description: buildAdf(enriched, inspection),
     labels: labelsFor(defect.trade, inspection.id),
   };
   const priority = priorityFor(inspection.severity);
   if (priority) fields.priority = { name: priority };
-  let result = await jiraJson("/rest/api/3/issue", {
+  let result = await jiraJson(route`/rest/api/3/issue`, {
     method: "POST",
     body: JSON.stringify({ fields }),
   });
   if (!result.ok && fields.priority) {
     // Some projects restrict priorities; retry plain rather than failing.
     delete fields.priority;
-    result = await jiraJson("/rest/api/3/issue", {
+    result = await jiraJson(route`/rest/api/3/issue`, {
       method: "POST",
       body: JSON.stringify({ fields }),
     });

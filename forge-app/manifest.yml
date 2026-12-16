@@ -91,7 +91,12 @@ permissions:
         - address: vergecare-forge.vercel.app
       client:
         - address: vergecare-forge.vercel.app
+        - address: vercel.com
         - address: "*.public.blob.vercel-storage.com"
+    images:
+      - address: "*.public.blob.vercel-storage.com"
+    media:
+      - address: "*.public.blob.vercel-storage.com"
 app:
   runtime:
     name: nodejs22.x

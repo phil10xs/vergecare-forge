@@ -59,7 +59,7 @@ describe("defectSummary", () => {
 });
 
 describe("buildAdf", () => {
-  it("builds a doc with sections, regions, and clip link", () => {
+  it("builds a doc with sections, regions, snag list, and clip link", () => {
     const adf = buildAdf(
       {
         trade: "Painter",
@@ -68,7 +68,13 @@ describe("buildAdf", () => {
         regions: [{ label: "damp patch", x: 0, y: 0, w: 0.5, h: 0.5 }],
         playbackUrl: "https://example.com/clip.mp4",
       },
-      "insp-1"
+      {
+        id: "insp-1",
+        checklist: [
+          { section: "hazards", label: "No exposed wiring", checked: true, note: null },
+          { section: "hazards", label: "Edges guarded", checked: false, note: "second floor" },
+        ],
+      }
     );
     assert.equal(adf.type, "doc");
     const text = JSON.stringify(adf);
@@ -76,14 +82,19 @@ describe("buildAdf", () => {
     assert.match(text, /Wall is damp/);
     assert.match(text, /upper-left area/);
     assert.match(text, /example\.com\/clip\.mp4/);
+    assert.match(text, /Snag list — 1\/2 complete/);
+    assert.match(text, /☑ No exposed wiring/);
+    assert.match(text, /☐ Edges guarded — second floor/);
     assert.doesNotMatch(text, /£|\bcost\b/i);
   });
   it("omits empty sections", () => {
     const adf = buildAdf(
       { trade: null, description: null, transcript: null, regions: [], playbackUrl: null },
-      "insp-2"
+      { id: "insp-2", checklist: [] }
     );
-    assert.match(JSON.stringify(adf), /needing a General/);
+    const text = JSON.stringify(adf);
+    assert.match(text, /needing a General/);
+    assert.doesNotMatch(text, /Snag list/);
   });
 });
 

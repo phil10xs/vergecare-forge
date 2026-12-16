@@ -116,7 +116,13 @@ function JiraCard({ inspection, files }: { inspection: Inspection; files: File[]
         setProjects(list);
         setProjectKey(list[0]?.key ?? "");
       })
-      .catch(() => live && setError("Could not load Jira projects."));
+      .catch(
+        (err) =>
+          live &&
+          setError(
+            `Could not load Jira projects: ${err instanceof Error ? err.message : "unknown error"}`
+          )
+      );
     getCreatedIssues(inspection.id)
       .then((existing) => live && setIssues(existing))
       .catch(() => undefined);
@@ -420,7 +426,16 @@ export default function App() {
             <p className="muted inspection-id">Inspection {result.id}</p>
             <div className="badges">
               <span className="badge status">{result.status}</span>
-              {result.trade && <span className="badge trade">{result.trade}</span>}
+              {[...new Set(result.defects.map((d) => d.trade).filter(Boolean))].map(
+                (trade) => (
+                  <span key={trade as string} className="badge trade">
+                    {trade as string}
+                  </span>
+                )
+              )}
+              {result.defects.every((d) => !d.trade) && result.trade && (
+                <span className="badge trade">{result.trade}</span>
+              )}
               {result.severity && (
                 <span className={`badge severity-${result.severity}`}>
                   {result.severity} severity

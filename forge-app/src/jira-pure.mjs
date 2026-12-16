@@ -66,9 +66,27 @@ function heading(text) {
   };
 }
 
+const SNAG_SECTIONS = [
+  ["site_condition", "Site condition"],
+  ["hazards", "Hazards"],
+  ["materials", "Materials"],
+  ["next_steps", "Next steps"],
+];
+
+function snagBullet(item) {
+  const mark = item.checked ? "☑" : "☐";
+  const note = item.note ? ` — ${item.note.slice(0, 120)}` : "";
+  return {
+    type: "listItem",
+    content: [paragraph(`${mark} ${item.label}${note}`)],
+  };
+}
+
 /** Atlassian Document Format body for a defect issue. No cost figures. */
-export function buildAdf(defect, inspectionId) {
+export function buildAdf(defect, inspection) {
   const trade = defect.trade || "General";
+  const checklist = inspection.checklist ?? [];
+  const done = checklist.filter((item) => item.checked).length;
   const content = [
     paragraph(`VergeCare found a defect needing a ${trade}.`),
   ];
@@ -88,6 +106,15 @@ export function buildAdf(defect, inspectionId) {
       })),
     });
   }
+  if (checklist.length > 0) {
+    content.push(heading(`Snag list — ${done}/${checklist.length} complete`));
+    for (const [key, label] of SNAG_SECTIONS) {
+      const items = checklist.filter((item) => item.section === key);
+      if (items.length === 0) continue;
+      content.push(paragraph(label, [{ type: "strong" }]));
+      content.push({ type: "bulletList", content: items.map(snagBullet) });
+    }
+  }
   if (defect.playbackUrl) {
     content.push({
       type: "paragraph",
@@ -100,7 +127,7 @@ export function buildAdf(defect, inspectionId) {
       ],
     });
   }
-  content.push(paragraph(`Inspection ${inspectionId} · Created by VergeCare.`));
+  content.push(paragraph(`Inspection ${inspection.id} · Created by VergeCare.`));
   return { version: 1, type: "doc", content };
 }
 

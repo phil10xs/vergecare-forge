@@ -5,3 +5,4 @@ node_modules/
 .env.local
 drizzle/
 forge-app/static/verge-care/
+.vercel
