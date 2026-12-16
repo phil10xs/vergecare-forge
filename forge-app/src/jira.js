@@ -7,7 +7,7 @@ import {
   parseIssueTypes,
   pickIssueType,
   priorityFor,
-} from "./jira-pure.js";
+} from "./jira-pure.mjs";
 import { apiBase, fetchInspection } from "./vergecare.js";
 
 const MAP_KEY = (id) => `vc:issues:${id}`;

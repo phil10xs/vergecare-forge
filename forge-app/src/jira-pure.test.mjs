@@ -9,7 +9,7 @@ import {
   parseIssueTypes,
   pickIssueType,
   priorityFor,
-} from "./jira-pure.js";
+} from "./jira-pure.mjs";
 
 describe("priorityFor", () => {
   it("maps severity onto Jira priority names", () => {

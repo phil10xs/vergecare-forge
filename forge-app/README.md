@@ -53,7 +53,7 @@ changes; the tunnel serves the static resource from disk).
 - Creation is idempotent (mappings in Forge storage) and picks a valid
   issue type per project via createmeta, retrying without priority where
   restricted. Pure mapping logic is unit-tested (`node --test
-  src/jira-pure.test.js`).
+  src/jira-pure.test.mjs`).
 - Scopes: `read:jira-work`, `write:jira-work` (accept the upgrade prompt
   on reinstall).
 
