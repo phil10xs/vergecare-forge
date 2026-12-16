@@ -88,9 +88,9 @@ permissions:
   external:
     fetch:
       backend:
-        - address: "*.vercel.app"
+        - address: vergecare-forge.vercel.app
       client:
-        - address: "*.vercel.app"
+        - address: vergecare-forge.vercel.app
         - address: "*.public.blob.vercel-storage.com"
 app:
   runtime:

@@ -72,6 +72,7 @@ export async function getInspectionDetails(payload) {
   return {
     id: inspection.id,
     title: inspection.title,
+    summary: inspection.summary ?? null,
     status: inspection.status,
     trade: inspection.trade,
     severity: inspection.severity,

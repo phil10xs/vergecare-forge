@@ -5,6 +5,7 @@ import { checklistItem, siteMedia } from "@/db/schema";
 import { hasApiAccess } from "@/server/auth";
 import { getInspection, getLatestReport } from "@/server/reporting";
 import { isCheckinBlobUrl } from "@/lib/checkin-blobs";
+import { buildInspectionSummary } from "@/lib/inspection-summary";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -49,6 +50,16 @@ export async function GET(
     id: row.id,
     status: row.status,
     title: row.title,
+    summary: buildInspectionSummary({
+      title: row.title,
+      severity: row.severity,
+      defects: media.map((entry) => ({
+        trade: entry.detectedTrade,
+        description: entry.visualDescription,
+        transcript: entry.transcript,
+      })),
+      checklist: items.map((item) => ({ checked: item.checked })),
+    }),
     trade: row.tradesmanTrade,
     severity: row.severity,
     costBand: row.costBand,
