@@ -59,7 +59,7 @@ describe("defectSummary", () => {
 });
 
 describe("buildAdf", () => {
-  it("builds a doc with sections, regions, snag list, and clip link", () => {
+  it("builds a doc with snag, sections, regions, and clip link", () => {
     const adf = buildAdf(
       {
         trade: "Painter",
@@ -67,34 +67,39 @@ describe("buildAdf", () => {
         transcript: "Wall is damp",
         regions: [{ label: "damp patch", x: 0, y: 0, w: 0.5, h: 0.5 }],
         playbackUrl: "https://example.com/clip.mp4",
+        snag: {
+          action: "Painter: Peeling paint",
+          areas: ["damp patch — center area (~25% of frame)"],
+        },
       },
-      {
-        id: "insp-1",
-        checklist: [
-          { section: "hazards", label: "No exposed wiring", checked: true, note: null },
-          { section: "hazards", label: "Edges guarded", checked: false, note: "second floor" },
-        ],
-      }
+      { id: "insp-1" }
     );
     assert.equal(adf.type, "doc");
     const text = JSON.stringify(adf);
+    assert.match(text, /Fix: Painter: Peeling paint/);
+    assert.match(text, /Marked areas:/);
+    assert.match(text, /damp patch — center area/);
     assert.match(text, /Peeling paint/);
     assert.match(text, /Wall is damp/);
-    assert.match(text, /upper-left area/);
     assert.match(text, /example\.com\/clip\.mp4/);
-    assert.match(text, /Snag list — 1\/2 complete/);
-    assert.match(text, /☑ No exposed wiring/);
-    assert.match(text, /☐ Edges guarded — second floor/);
+    assert.doesNotMatch(text, /Snag list/);
     assert.doesNotMatch(text, /£|\bcost\b/i);
   });
   it("omits empty sections", () => {
     const adf = buildAdf(
-      { trade: null, description: null, transcript: null, regions: [], playbackUrl: null },
-      { id: "insp-2", checklist: [] }
+      {
+        trade: null,
+        description: null,
+        transcript: null,
+        regions: [],
+        playbackUrl: null,
+        snag: null,
+      },
+      { id: "insp-2" }
     );
     const text = JSON.stringify(adf);
     assert.match(text, /needing a General/);
-    assert.doesNotMatch(text, /Snag list/);
+    assert.doesNotMatch(text, /"Snag"/);
   });
 });
 

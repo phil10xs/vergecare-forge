@@ -5,18 +5,9 @@ import { siteMedia } from "@/db/schema";
 import { hasApiAccess } from "@/server/auth";
 import { getInspection } from "@/server/reporting";
 import { isCheckinBlobUrl } from "@/lib/checkin-blobs";
+import { buildDefectSnag, parseRegions } from "@/lib/inspection-summary";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function regionsOf(raw: string | null): unknown[] {
-  if (!raw) return [];
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
 
 export async function GET(
   request: Request,
@@ -45,17 +36,26 @@ export async function GET(
     trade: row.tradesmanTrade,
     severity: row.severity,
     costBand: row.costBand,
-    defects: media.map((entry) => ({
-      mediaId: entry.id,
-      kind: entry.kind,
-      mimeType: entry.mimeType,
-      playbackUrl: isCheckinBlobUrl(entry.filename)
-        ? entry.filename
-        : `/api/media/${entry.id}`,
-      transcript: entry.transcript,
-      description: entry.visualDescription,
-      trade: entry.detectedTrade,
-      regions: regionsOf(entry.regions),
-    })),
+    defects: media.map((entry) => {
+      const regions = parseRegions(entry.regions);
+      return {
+        mediaId: entry.id,
+        kind: entry.kind,
+        mimeType: entry.mimeType,
+        playbackUrl: isCheckinBlobUrl(entry.filename)
+          ? entry.filename
+          : `/api/media/${entry.id}`,
+        transcript: entry.transcript,
+        description: entry.visualDescription,
+        trade: entry.detectedTrade,
+        regions,
+        snag: buildDefectSnag({
+          trade: entry.detectedTrade,
+          description: entry.visualDescription,
+          transcript: entry.transcript,
+          regions,
+        }),
+      };
+    }),
   });
 }

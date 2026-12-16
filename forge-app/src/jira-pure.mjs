@@ -66,30 +66,27 @@ function heading(text) {
   };
 }
 
-const SNAG_SECTIONS = [
-  ["site_condition", "Site condition"],
-  ["hazards", "Hazards"],
-  ["materials", "Materials"],
-  ["next_steps", "Next steps"],
-];
-
-function snagBullet(item) {
-  const mark = item.checked ? "☑" : "☐";
-  const note = item.note ? ` — ${item.note.slice(0, 120)}` : "";
-  return {
-    type: "listItem",
-    content: [paragraph(`${mark} ${item.label}${note}`)],
-  };
-}
-
 /** Atlassian Document Format body for a defect issue. No cost figures. */
 export function buildAdf(defect, inspection) {
   const trade = defect.trade || "General";
-  const checklist = inspection.checklist ?? [];
-  const done = checklist.filter((item) => item.checked).length;
   const content = [
     paragraph(`VergeCare found a defect needing a ${trade}.`),
   ];
+  if (defect.snag?.action) {
+    content.push(heading("Snag"));
+    content.push(paragraph(`Fix: ${defect.snag.action}`, [{ type: "strong" }]));
+    const areas = (defect.snag.areas ?? []).slice(0, 3);
+    if (areas.length > 0) {
+      content.push(paragraph("Marked areas:", [{ type: "strong" }]));
+      content.push({
+        type: "bulletList",
+        content: areas.map((area) => ({
+          type: "listItem",
+          content: [paragraph(area)],
+        })),
+      });
+    }
+  }
   if (defect.description) {
     content.push(heading("What the footage shows"), paragraph(defect.description));
   }
@@ -105,15 +102,6 @@ export function buildAdf(defect, inspection) {
         content: [paragraph(describeRegion(region))],
       })),
     });
-  }
-  if (checklist.length > 0) {
-    content.push(heading(`Snag list — ${done}/${checklist.length} complete`));
-    for (const [key, label] of SNAG_SECTIONS) {
-      const items = checklist.filter((item) => item.section === key);
-      if (items.length === 0) continue;
-      content.push(paragraph(label, [{ type: "strong" }]));
-      content.push({ type: "bulletList", content: items.map(snagBullet) });
-    }
   }
   if (defect.playbackUrl) {
     content.push({

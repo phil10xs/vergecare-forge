@@ -14,11 +14,8 @@ import {
   REPORT_SECTIONS,
   type ReportSectionKey,
 } from "@/lib/checklist-template";
-import {
-  buildTitle,
-  inferTrade,
-  initialRequestTitle,
-} from "@/lib/media-inference";
+import { inferTrade, initialRequestTitle } from "@/lib/media-inference";
+import { formatInspectionTitle } from "@/lib/inspection-summary";
 import { sectionText } from "@/lib/report-sections";
 import { isCheckinBlobUrl } from "@/lib/checkin-blobs";
 import { condenseTranscript } from "@/lib/transcript";
@@ -226,10 +223,10 @@ export async function applyInference(
     hintedTrade && hintedTrade !== "Other"
       ? hintedTrade
       : (metaTrade ?? inferTrade(text) ?? "General");
-  const title = buildTitle(
-    trade,
-    row.propertyAddress ?? row.siteName ?? "",
-    text,
+  const title = formatInspectionTitle(
+    row.propertyAddress,
+    row.siteName,
+    media.length,
   );
   await db
     .update(job)

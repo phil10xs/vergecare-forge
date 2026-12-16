@@ -5,19 +5,13 @@ import { checklistItem, siteMedia } from "@/db/schema";
 import { hasApiAccess } from "@/server/auth";
 import { getInspection, getLatestReport } from "@/server/reporting";
 import { isCheckinBlobUrl } from "@/lib/checkin-blobs";
-import { buildInspectionSummary } from "@/lib/inspection-summary";
+import {
+  buildDefectSnag,
+  buildInspectionSummary,
+  parseRegions,
+} from "@/lib/inspection-summary";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function regionsOf(raw: string | null): unknown[] {
-  if (!raw) return [];
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
 
 /** Full inspection aggregate: status + defects + snag list in one call. */
 export async function GET(
@@ -67,18 +61,27 @@ export async function GET(
     propertyAddress: row.propertyAddress,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
-    defects: media.map((entry) => ({
-      mediaId: entry.id,
-      kind: entry.kind,
-      mimeType: entry.mimeType,
-      playbackUrl: isCheckinBlobUrl(entry.filename)
-        ? entry.filename
-        : `/api/media/${entry.id}`,
-      transcript: entry.transcript,
-      description: entry.visualDescription,
-      trade: entry.detectedTrade,
-      regions: regionsOf(entry.regions),
-    })),
+    defects: media.map((entry) => {
+      const regions = parseRegions(entry.regions);
+      return {
+        mediaId: entry.id,
+        kind: entry.kind,
+        mimeType: entry.mimeType,
+        playbackUrl: isCheckinBlobUrl(entry.filename)
+          ? entry.filename
+          : `/api/media/${entry.id}`,
+        transcript: entry.transcript,
+        description: entry.visualDescription,
+        trade: entry.detectedTrade,
+        regions,
+        snag: buildDefectSnag({
+          trade: entry.detectedTrade,
+          description: entry.visualDescription,
+          transcript: entry.transcript,
+          regions,
+        }),
+      };
+    }),
     checklist: items.map((item) => ({
       id: item.id,
       section: item.section,

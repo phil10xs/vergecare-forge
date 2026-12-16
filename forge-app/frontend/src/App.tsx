@@ -297,12 +297,10 @@ export default function App() {
     }
   }
 
-  const sections = result
-    ? ["site_condition", "hazards", "materials", "next_steps"].map((key) => ({
-        key,
-        label: key.replace(/_/g, " "),
-        items: result.checklist.filter((item) => item.section === key),
-      }))
+  const snags = result
+    ? result.defects.filter(
+        (defect) => defect.snag && defect.snag.action
+      )
     : [];
 
   return (
@@ -456,27 +454,30 @@ export default function App() {
 
           <h2 className="section-title">Snag list</h2>
           <div className="card">
-            {sections.map((section) => (
-              <div key={section.key} className="snag-section">
-                <h3>{section.label}</h3>
-                <ul className="snags">
-                  {section.items.map((item) => (
-                    <li key={item.id}>
-                      <span className={item.checked ? "checked" : ""}>
-                        {item.checked ? "☑" : "☐"} {item.label}
-                      </span>
-                      {item.note && <span className="muted"> — {item.note}</span>}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-            {result.report && (
-              <div className="report-notes">
-                <h3>Report notes</h3>
-                <p>{result.report.notes}</p>
-              </div>
+            {snags.length === 0 && (
+              <p className="muted">No snags recorded for this inspection.</p>
             )}
+            <ol className="snags">
+              {snags.map((defect) => (
+                <li key={defect.mediaId}>
+                  <div>
+                    <span className="snag-label">Fix</span> {defect.snag!.action}
+                  </div>
+                  {defect.snag!.areas.length > 0 && (
+                    <div>
+                      <span className="snag-label">Marked areas</span>
+                      <ul className="snag-areas">
+                        {defect.snag!.areas.map((area, i) => (
+                          <li key={i} className="muted">
+                            {area}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
       )}

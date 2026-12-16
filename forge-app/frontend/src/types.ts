@@ -8,6 +8,11 @@ export interface SamRegion {
   fh: number;
 }
 
+export interface DefectSnag {
+  action: string;
+  areas: string[];
+}
+
 export interface Defect {
   mediaId: string;
   kind: string;
@@ -17,6 +22,7 @@ export interface Defect {
   description: string | null;
   trade: string | null;
   regions: SamRegion[];
+  snag: DefectSnag | null;
 }
 
 export interface ChecklistEntry {
