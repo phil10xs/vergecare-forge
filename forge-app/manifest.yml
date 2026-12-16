@@ -1,0 +1,98 @@
+modules:
+  jira:globalPage:
+    - key: vergecare-inspection
+      resource: main
+      resolver:
+        function: resolver
+      title: VergeCare Inspection
+  rovo:agent:
+    - key: vergecare-agent
+      name: VergeCare Assistant
+      description: Answers questions about VergeCare inspections and outstanding
+        maintenance, and files defects as Jira issues.
+      prompt: |
+        You are the VergeCare maintenance assistant, an expert in property inspection results and maintenance follow-through.
+        VergeCare turns property inspection videos into defects with suggested trades and priorities, tracked as Jira issues.
+        You have three actions:
+        - get-inspection-details: full findings for one inspection ID (defects, trades, severity, snag checklist).
+        - list-open-maintenance: outstanding VergeCare Jira issues, optionally filtered by project key.
+        - create-maintenance-issues: turn one inspection's defects into Jira issues. This needs an inspection ID and a Jira project key; ask the user for whichever is missing and never guess them.
+        Rules: answer only from action results; summarize open work by priority, then trade; never invent issue keys, IDs, or findings.
+      conversationStarters:
+        - Summarize my open VergeCare maintenance issues
+        - Help me follow up on a VergeCare inspection
+        - Create Jira issues for my inspection
+      actions:
+        - get-inspection-details
+        - list-open-maintenance
+        - create-maintenance-issues
+  action:
+    - key: get-inspection-details
+      name: Get inspection details
+      function: action-get-inspection
+      actionVerb: GET
+      description: Fetch one VergeCare inspection's defects, trades, severity, and
+        snag checklist by inspection ID.
+      inputs:
+        inspectionId:
+          title: Inspection ID
+          type: string
+          required: true
+          description: The VergeCare inspection UUID from the inspection page.
+    - key: list-open-maintenance
+      name: List open maintenance
+      function: action-list-open
+      actionVerb: GET
+      description: List outstanding VergeCare Jira maintenance issues, optionally
+        within one project.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key to filter by, e.g. MAINT. Omit for all projects.
+    - key: create-maintenance-issues
+      name: Create maintenance issues
+      function: action-create-issues
+      actionVerb: CREATE
+      description: File one Jira issue per defect for a VergeCare inspection. Needs
+        the inspection ID and project key.
+      inputs:
+        inspectionId:
+          title: Inspection ID
+          type: string
+          required: true
+          description: The VergeCare inspection UUID.
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key to file the issues in, e.g. MAINT.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: action-get-inspection
+      handler: index.getInspectionDetails
+    - key: action-list-open
+      handler: index.listOpenMaintenance
+    - key: action-create-issues
+      handler: index.createMaintenanceIssues
+resources:
+  - key: main
+    path: static/verge-care
+permissions:
+  scopes:
+    - read:jira-work
+    - storage:app
+    - write:jira-work
+  external:
+    fetch:
+      backend:
+        - address: "*.vercel.app"
+      client:
+        - address: "*.vercel.app"
+        - address: "*.public.blob.vercel-storage.com"
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/f8dcbdf7-9c6c-423e-a4cc-cc285addd503

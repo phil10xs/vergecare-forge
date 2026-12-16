@@ -1,0 +1,61 @@
+import { NextResponse } from "next/server";
+import { asc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { siteMedia } from "@/db/schema";
+import { hasApiAccess } from "@/server/auth";
+import { getInspection } from "@/server/reporting";
+import { isCheckinBlobUrl } from "@/lib/checkin-blobs";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function regionsOf(raw: string | null): unknown[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  if (!hasApiAccess(request)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const { id } = await params;
+  if (!UUID.test(id)) {
+    return NextResponse.json({ error: "Invalid inspection id" }, { status: 400 });
+  }
+  const row = await getInspection(id);
+  if (!row) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  const media = await db
+    .select()
+    .from(siteMedia)
+    .where(eq(siteMedia.jobId, id))
+    .orderBy(asc(siteMedia.createdAt));
+  return NextResponse.json({
+    id: row.id,
+    status: row.status,
+    title: row.title,
+    trade: row.tradesmanTrade,
+    severity: row.severity,
+    costBand: row.costBand,
+    defects: media.map((entry) => ({
+      mediaId: entry.id,
+      kind: entry.kind,
+      mimeType: entry.mimeType,
+      playbackUrl: isCheckinBlobUrl(entry.filename)
+        ? entry.filename
+        : `/api/media/${entry.id}`,
+      transcript: entry.transcript,
+      description: entry.visualDescription,
+      trade: entry.detectedTrade,
+      regions: regionsOf(entry.regions),
+    })),
+  });
+}

@@ -1,0 +1,8 @@
+node_modules/
+.next/
+uploads/
+*.local
+.env
+.env.local
+drizzle/
+*.tsbuildinfo

@@ -1,0 +1,8 @@
+node_modules/
+.next/
+uploads/
+*.local
+.env
+.env.local
+drizzle/
+forge-app/static/verge-care/
