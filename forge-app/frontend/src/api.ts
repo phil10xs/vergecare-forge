@@ -48,9 +48,6 @@ export async function uploadCapture(
 
 export interface SubmissionInput {
   propertyAddress: string;
-  priority: "low" | "medium" | "high";
-  description: string;
-  narration: string;
   hintedTrade: string;
   blobs: SubmissionBlob[];
   frames: string[];
@@ -68,9 +65,6 @@ export async function submitInspection(
     method: "POST",
     body: JSON.stringify({
       propertyAddress: input.propertyAddress,
-      priority: input.priority,
-      description: input.description || undefined,
-      narration: input.narration || undefined,
       hintedTrade: input.hintedTrade || undefined,
       blobs: input.blobs,
       frames: input.frames,

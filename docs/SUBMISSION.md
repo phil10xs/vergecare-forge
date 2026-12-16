@@ -44,9 +44,10 @@ experience around it: Jira global page, native issues, Rovo agent.
 ## Links
 
 - Demo video (public YouTube, <5 min): [URL]
-- Installation link (Distribution → Sharing → Jira): [URL]
-- Code: <https://github.com/[you]/vergecare-forge>
-- App ID (Developer Console): [ID]
+- Installation link (Distribution → Sharing → Jira):
+  <https://developer.atlassian.com/console/install/f8dcbdf7-9c6c-423e-a4cc-cc285addd503?signature=AYABeBMewm3KGKwKdTnT%2FYbC8CEAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBKamoXpDB9CxokYYEI4yyYgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJf%2BC6uduBs%2Bhy1gqwIBEIA7wM3hARylNdi14SJLRi7C1ryD%2F5vsmFnibEpVE4GR1vcZ%2Fjai%2BLtNGXc3pVIKJWP6jD7qDj64W0Z4aygAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgExyLo7k90QcCbfqhgsRxc5AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMIgIkKyiC1%2BVbUad4AgEQgDun2U%2FUlYMQIKL6l7xvV4z1EXeh7Qhekj%2F%2BeLB%2ByJZV8284fL13paa4I6NCyh8eOJBF6aVNe%2FVacpcURAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARFnZC%2BoUkWPjoVzMY8kbN0AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxdi9T3V3n0nFeWUjwCARCAOyJy44stthgQOQQv8Zr0ztNQyud4WsBZOHVH8awOQJ8JoYL4SQWn4EGh2siIS6TYv2lVQQEn2iyk11iLAgAAAAAMAAAQAAAAAAAAAAAAAAAAAJQkNtvnbJpMM%2FHSXZ7MdrD%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIHhvrDQnizW5jjlH6E4iuQ7j%2FfydP25bGvj%2Be1D3doZKa8rVgDVe4XtoJ5fqbORK8ksa%2BxC0m6QPBPaYt7jXGsj6g%3D&product=jira>
+- Code: <https://github.com/phil10xs/vergecare-forge>
+- App ID (Developer Console): `ari:cloud:ecosystem::app/f8dcbdf7-9c6c-423e-a4cc-cc285addd503`
 
 ## Instructions for judges (paste into testing instructions)
 
@@ -87,8 +88,9 @@ Locally verified (Dec 15, new code, this machine):
 Still to verify on the deployed pair (needs owner setup, Parts 2–4 of
 OWNER-GUIDE.md):
 
-- [ ] `GET /api/health` → `{"ok":true,"db":"up"}` on the Vercel URL
-- [ ] Multi-clip inspection returns AI transcripts + defects + regions
-- [ ] Issues created in a real Jira project with attachments/links
+- [x] `GET /api/health` → `{"ok":true,"db":"up"}` on the Vercel URL
+- [x] Multi-clip inspection returns AI transcripts + defects + regions
+- [x] Issues created in a real Jira project with attachments/links
 - [ ] Rovo agent answers all three starter prompts correctly
+  (Summarize confirmed live Dec 16; other two pending owner report)
 - [ ] Fresh-eyes repeat run with a new clip, first try

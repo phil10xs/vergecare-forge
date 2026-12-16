@@ -210,9 +210,6 @@ function JiraCard({ inspection, files }: { inspection: Inspection; files: File[]
 
 export default function App() {
   const [propertyAddress, setPropertyAddress] = useState("");
-  const [priority, setPriority] = useState<"low" | "medium" | "high">("medium");
-  const [description, setDescription] = useState("");
-  const [narration, setNarration] = useState("");
   const [hintedTrade, setHintedTrade] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -280,9 +277,6 @@ export default function App() {
       setProgress("AI is analysing the inspection (transcribing, spotting defects, triaging)…");
       const submitted = await submitInspection({
         propertyAddress: propertyAddress.trim(),
-        priority,
-        description: description.trim(),
-        narration: narration.trim(),
         hintedTrade,
         blobs,
         frames: frames.filter(Boolean),
@@ -310,8 +304,8 @@ export default function App() {
           <p className="eyebrow">VergeCare · AI property maintenance</p>
           <h1>New inspection</h1>
           <p className="lede">
-            Film the issue, say what you see, and get defects, trades, and a
-            snag list back on this page.
+            Film the issue, say what you see, and get defects, Jira tickets,
+            trades, and a snag list back on this page.
           </p>
         </div>
       </header>
@@ -329,51 +323,19 @@ export default function App() {
               />
             </label>
             <label className="field">
-              Priority
-              <select
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as typeof priority)}
-                disabled={busy}
-              >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-              </select>
-            </label>
-            <label className="field">
               Trade hint <span className="muted">(optional)</span>
               <select
                 value={hintedTrade}
                 onChange={(e) => setHintedTrade(e.target.value)}
                 disabled={busy}
               >
-                <option value="">Let AI decide</option>
+                <option value="">Let VergeCare Assistant Decide</option>
                 {TRADES.map((trade) => (
                   <option key={trade} value={trade}>
                     {trade}
                   </option>
                 ))}
               </select>
-            </label>
-            <label className="field wide">
-              What is the issue? <span className="muted">(optional)</span>
-              <textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Bathroom tap dripping for a week…"
-                rows={2}
-                disabled={busy}
-              />
-            </label>
-            <label className="field wide">
-              Spoken note <span className="muted">(optional — also transcribed from clips)</span>
-              <textarea
-                value={narration}
-                onChange={(e) => setNarration(e.target.value)}
-                placeholder="Mould patch behind the sink…"
-                rows={2}
-                disabled={busy}
-              />
             </label>
             <label className="field wide">
               Captures <span className="muted">(up to {MAX_FILES} videos, photos, or voice notes)</span>
