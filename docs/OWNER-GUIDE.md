@@ -84,17 +84,18 @@ Do exactly this; every step has an expected result. Paste me any error text.
 
 1. **Submit (multi-clip):** address + **2–3 issue videos** from the demo
    sites + Analyse. Expect: progress messages, then results on the same page.
-2. **Results:** Expect: title, trade badge, severity badge, one defect card
+2. **Results:** Expect: title, trade badge, severity badge, one snag card
    per clip with transcript + description (+ grounding boxes where SAM
    fired), 12-item snag list, report notes. No cost figures anywhere.
-3. **Jira:** pick your project → **Create Jira issues**. Expect: one linked
-   issue key per defect; each issue has description sections, priority from
+3. **Jira:** pick your project → **Create Jira work orders**. Expect: one linked
+   issue key per snag; each work order has description sections, priority from
    severity, `vergecare` + trade labels, clip link (file attached if ≤25MB).
    Re-click → same keys, no duplicates.
-4. **Rovo:** open Rovo → Agents → **VergeCare Maintenance Assistant**.
-   - “Summarize my open VergeCare maintenance issues” → lists the new issues.
+4. **Rovo:** open Rovo → Agents → **VergeCare Assistant**.
+   - “Summarize my open VergeCare maintenance issues” → lists the new work orders.
    - “Help me follow up on a VergeCare inspection” → asks for the
-     inspection ID (shown under the result title) → summarizes defects.
+     inspection ID (under the result title, or under “VergeCare
+     inspection” in any created Jira issue) → summarizes snags.
    - “Create Jira issues for my inspection” with ID + project key → files them.
 5. **Fresh-eyes check:** in a private window, repeat step 1 with a different
    clip. Expect: works first try, no console errors.

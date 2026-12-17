@@ -7,7 +7,9 @@ import {
   getProjects,
   resolvePlayback,
   submitInspection,
+  submitInspectionMultipart,
   uploadCapture,
+  uploadsConfigured,
   type CreatedIssue,
   type JiraProject,
 } from "./api";
@@ -155,10 +157,10 @@ function JiraCard({ inspection, files }: { inspection: Inspection; files: File[]
       setNote(
         attached > 0
           ? `${attached} capture${attached === 1 ? "" : "s"} attached as evidence${skipped > 0 ? `, ${skipped} linked instead` : ""}.`
-          : "Clips linked on each issue as evidence."
+          : "Clips linked on each work order as evidence."
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Issue creation failed.");
+      setError(err instanceof Error ? err.message : "Work order creation failed.");
     } finally {
       setBusy(false);
     }
@@ -167,7 +169,7 @@ function JiraCard({ inspection, files }: { inspection: Inspection; files: File[]
   return (
     <div className="card jira">
       <h2 className="section-title" style={{ marginTop: 0 }}>
-        Jira issues
+        Jira work orders
       </h2>
       {issues.length > 0 ? (
         <ul className="issues">
@@ -181,7 +183,7 @@ function JiraCard({ inspection, files }: { inspection: Inspection; files: File[]
         </ul>
       ) : (
         <p className="muted">
-          File one issue per defect ({inspection.defects.length}), with evidence,
+          File one work order per snag ({inspection.defects.length}), with evidence,
           trade labels, and priority from severity.
         </p>
       )}
@@ -199,7 +201,7 @@ function JiraCard({ inspection, files }: { inspection: Inspection; files: File[]
           ))}
         </select>
         <button type="button" className="primary" onClick={onCreate} disabled={busy || !projectKey}>
-          {busy ? "Creating…" : issues.length > 0 ? "Sync Jira issues" : "Create Jira issues"}
+          {busy ? "Creating…" : issues.length > 0 ? "Sync Jira work orders" : "Create Jira work orders"}
         </button>
       </div>
       {note && <p className="progress">{note}</p>}
@@ -245,42 +247,66 @@ export default function App() {
     }
     setPhase("working");
     try {
-      const blobs = [];
-      const frames: string[] = [];
-      let index = 0;
-      for (const original of files) {
-        index += 1;
-        const label = `Capture ${index} of ${files.length}`;
-        let file = original;
-        if (needsCompression(original)) {
-          setProgress(`${label}: compressing…`);
-          file = await compressVideo(original);
-        }
-        let frame: Blob | null = null;
-        if (file.type.startsWith("video/")) {
-          setProgress(`${label}: grabbing a still frame…`);
-          frame = await captureFrame(file);
-        }
-        setProgress(`${label}: uploading…`);
-        blobs.push(await uploadCapture(file, (p) => setProgress(`${label}: uploading ${p}%…`)));
-        if (file.type.startsWith("video/")) {
-          if (frame) {
-            const uploaded = await uploadCapture(
-              new File([frame], "frame.jpg", { type: "image/jpeg" })
-            );
-            frames.push(uploaded.url);
-          } else {
-            frames.push("");
+      const useBlob = await uploadsConfigured();
+      let submitted: { id: string; status: string };
+      if (useBlob) {
+        const blobs = [];
+        const frames: string[] = [];
+        let index = 0;
+        for (const original of files) {
+          index += 1;
+          const label = `Capture ${index} of ${files.length}`;
+          let file = original;
+          if (needsCompression(original)) {
+            setProgress(`${label}: compressing…`);
+            file = await compressVideo(original);
+          }
+          let frame: Blob | null = null;
+          if (file.type.startsWith("video/")) {
+            setProgress(`${label}: grabbing a still frame…`);
+            frame = await captureFrame(file);
+          }
+          setProgress(`${label}: uploading…`);
+          blobs.push(await uploadCapture(file, (p) => setProgress(`${label}: uploading ${p}%…`)));
+          if (file.type.startsWith("video/")) {
+            if (frame) {
+              const uploaded = await uploadCapture(
+                new File([frame], "frame.jpg", { type: "image/jpeg" })
+              );
+              frames.push(uploaded.url);
+            } else {
+              frames.push("");
+            }
           }
         }
+        setProgress("AI is analysing the inspection (transcribing, spotting snags, triaging)…");
+        submitted = await submitInspection({
+          propertyAddress: propertyAddress.trim(),
+          hintedTrade,
+          blobs,
+          frames: frames.filter(Boolean),
+        });
+      } else {
+        // Local dev: the API stores captures on local disk.
+        const frames: (Blob | null)[] = [];
+        let index = 0;
+        for (const file of files) {
+          index += 1;
+          if (file.type.startsWith("video/")) {
+            setProgress(`Capture ${index} of ${files.length}: grabbing a still frame…`);
+            frames.push(await captureFrame(file));
+          } else {
+            frames.push(null);
+          }
+        }
+        setProgress("AI is analysing the inspection (transcribing, spotting snags, triaging)…");
+        submitted = await submitInspectionMultipart({
+          propertyAddress: propertyAddress.trim(),
+          hintedTrade,
+          files,
+          frames,
+        });
       }
-      setProgress("AI is analysing the inspection (transcribing, spotting defects, triaging)…");
-      const submitted = await submitInspection({
-        propertyAddress: propertyAddress.trim(),
-        hintedTrade,
-        blobs,
-        frames: frames.filter(Boolean),
-      });
       setProgress("Report ready — loading results…");
       setResult(await fetchInspection(submitted.id));
       setPhase("done");
@@ -304,8 +330,8 @@ export default function App() {
           <p className="eyebrow">VergeCare · AI property maintenance</p>
           <h1>New inspection</h1>
           <p className="lede">
-            Film the issue, say what you see, and get defects, Jira tickets,
-            trades, and a snag list back on this page.
+            Film the snag, say what you see, and get snag items, Jira work
+            orders, trades, and a snag list back on this page.
           </p>
         </div>
       </header>
@@ -406,7 +432,7 @@ export default function App() {
 
           <JiraCard inspection={result} files={files} />
 
-          <h2 className="section-title">Defects</h2>
+          <h2 className="section-title">Snag items</h2>
           {result.defects.length === 0 && (
             <p className="muted">No captures on this inspection.</p>
           )}
