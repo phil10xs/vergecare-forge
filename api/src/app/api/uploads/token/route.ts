@@ -7,6 +7,20 @@ import { hasApiAccess } from "@/server/auth";
  * to storage (serverless request bodies cap at a few MB). Mirrors the
  * vergesnag checkin-upload route, plus API-token auth.
  */
+/**
+ * Storage probe: true when Blob client uploads will work. The frontend
+ * uses this to pick Blob uploads (production) or direct multipart posts
+ * (local dev, where the API stores captures on local disk).
+ */
+export async function GET(request: Request): Promise<NextResponse> {
+  if (!hasApiAccess(request)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  return NextResponse.json({
+    configured: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+  });
+}
+
 export async function POST(request: Request): Promise<NextResponse> {
   if (!hasApiAccess(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

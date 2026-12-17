@@ -85,6 +85,18 @@ describe("buildAdf", () => {
     assert.doesNotMatch(text, /Snag list/);
     assert.doesNotMatch(text, /£|\bcost\b/i);
   });
+  it("prints the inspection ID up top for easy Rovo follow-up", () => {
+    const adf = buildAdf({ trade: null, description: null, transcript: null, regions: [], playbackUrl: null, snag: null }, { id: "insp-9" });
+    const section = adf.content.findIndex(
+      (n) => n.type === "heading" && n.content?.[0]?.text === "VergeCare inspection"
+    );
+    assert.ok(section > 0, "has a VergeCare inspection heading");
+    const idPara = adf.content[section + 1];
+    assert.equal(idPara.type, "paragraph");
+    assert.equal(idPara.content[0].text, "insp-9");
+    assert.deepEqual(idPara.content[0].marks, [{ type: "code" }]);
+    assert.match(JSON.stringify(adf), /Paste this ID into the VergeCare Assistant in Rovo/);
+  });
   it("omits empty sections", () => {
     const adf = buildAdf(
       {

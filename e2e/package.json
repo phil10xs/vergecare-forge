@@ -1,0 +1,12 @@
+{
+  "name": "vergecare-forge-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "rovo-path": "node scripts/rovo-path-check.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

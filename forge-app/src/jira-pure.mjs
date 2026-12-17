@@ -72,6 +72,20 @@ export function buildAdf(defect, inspection) {
   const content = [
     paragraph(`VergeCare found a defect needing a ${trade}.`),
   ];
+  if (inspection?.id) {
+    content.push(heading("VergeCare inspection"));
+    content.push({
+      type: "paragraph",
+      content: [
+        { type: "text", text: String(inspection.id), marks: [{ type: "code" }] },
+      ],
+    });
+    content.push(
+      paragraph(
+        "Paste this ID into the VergeCare Assistant in Rovo to follow up on this inspection."
+      )
+    );
+  }
   if (defect.snag?.action) {
     content.push(heading("Snag"));
     content.push(paragraph(`Fix: ${defect.snag.action}`, [{ type: "strong" }]));
@@ -115,7 +129,7 @@ export function buildAdf(defect, inspection) {
       ],
     });
   }
-  content.push(paragraph(`Inspection ${inspection.id} · Created by VergeCare.`));
+  content.push(paragraph("Created by VergeCare."));
   return { version: 1, type: "doc", content };
 }
 

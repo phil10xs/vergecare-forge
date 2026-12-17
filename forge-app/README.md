@@ -59,7 +59,7 @@ changes; the tunnel serves the static resource from disk).
 
 ## Rovo agent
 
-`VergeCare Maintenance Assistant` (`rovo:agent`) with three actions:
+`VergeCare Assistant` (`rovo:agent`) with three actions:
 `get-inspection-details`, `list-open-maintenance`, and
 `create-maintenance-issues` (approved Jira filing — it asks for the
 inspection ID and project key rather than guessing). Find it under Rovo →

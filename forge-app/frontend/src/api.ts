@@ -72,6 +72,65 @@ export async function submitInspection(
   }, token);
 }
 
+/** True when Blob client uploads are available (production). */
+export async function uploadsConfigured(): Promise<boolean> {
+  const { apiBase } = await config();
+  const { grant: token } = await grant();
+  const response = await fetch(`${apiBase}/api/uploads/token`, {
+    headers: { "x-vergecare-grant": token },
+  });
+  if (!response.ok) return false;
+  const body = (await response.json().catch(() => null)) as {
+    configured?: boolean;
+  } | null;
+  return body?.configured === true;
+}
+
+export interface MultipartInput {
+  propertyAddress: string;
+  hintedTrade: string;
+  files: File[];
+  frames: (Blob | null)[];
+}
+
+/**
+ * Local-dev submission: small captures go straight to the API as
+ * multipart parts (the API stores them on local disk). Production uses
+ * Blob uploads plus {@link submitInspection} instead.
+ */
+export async function submitInspectionMultipart(
+  input: MultipartInput,
+): Promise<{ id: string; status: string }> {
+  const { apiBase } = await config();
+  const { grant: token } = await grant();
+  const form = new FormData();
+  form.append("propertyAddress", input.propertyAddress);
+  if (input.hintedTrade) form.append("hintedTrade", input.hintedTrade);
+  let videoIndex = 0;
+  input.files.forEach((file, i) => {
+    form.append("media", file, file.name);
+    if (file.type.startsWith("video/")) {
+      const frame = input.frames[i];
+      if (frame) {
+        form.append(`frame_${videoIndex}`, new File([frame], "frame.jpg", { type: "image/jpeg" }));
+      }
+      videoIndex += 1;
+    }
+  });
+  const response = await fetch(`${apiBase}/api/submissions`, {
+    method: "POST",
+    headers: { "x-vergecare-grant": token },
+    body: form,
+  });
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as {
+      error?: string;
+    } | null;
+    throw new Error(body?.error || `Request failed (${response.status}).`);
+  }
+  return (await response.json()) as { id: string; status: string };
+}
+
 export async function fetchInspection(id: string): Promise<Inspection> {
   const { grant: token } = await grant();
   return api(`/api/submissions/${id}`, { method: "GET" }, token);
