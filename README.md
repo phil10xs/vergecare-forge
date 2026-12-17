@@ -7,38 +7,25 @@ for the Atlassian ecosystem.
 - AI transcribes the clip, describes visible defects, picks the maintenance
   trade, grounds each defect on the frame, and triages severity and cost.
 - The Forge app shows defects, trades, and a snag list on one page, then
-  turns them into Jira maintenance issues.
+  turns them into Jira work orders.
 
 ## Repository layout
 
 | Path | What it is | Deploy target |
 |---|---|---|
-| `api/` | Reusable VergeCare inspection API (Next.js). Ported AI backend plus REST endpoints. | Vercel |
+| `api/` | Reusable VergeCare inspection API (Next.js). AI backend plus REST endpoints. | Vercel |
 | `forge-app/` | Atlassian Forge app: Custom UI one-page inspection experience + resolver. | Atlassian Forge |
 
 The AI engine lives only in `api/`. The Forge app holds no AI keys and no
 AI logic; it calls the API over HTTPS.
 
-## Reference implementation
+## How it was built
 
-Primary reference: `/Users/igbobaphilip/Projects/vergesnag` (canonical
-checkout; `vergesnag-demo/src` is byte-identical). `vergefield-os` is a
-simpler variant used only as a secondary reference.
-
-Copied verbatim from vergesnag:
-
-- `src/server/analyze-video.ts` — video transcription, defect description,
-  trade classification, severity/cost triage (Meta `muse-spark-1.2`)
-- `src/server/sam.ts` — defect grounding boxes (Meta `sam-3.1`)
-- `src/server/media-store.ts` — Blob/local media storage (doc helpers removed)
-- `src/lib/media-inference.ts` — keyword trade fallback
-- `src/lib/checklist-template.ts`, `src/lib/report-sections.ts` — snag list
-- `src/lib/compress-video.ts` — browser clip compression (used by the Forge UI)
-- `src/db/index.ts` — Postgres connection
-- Unit tests for the above (`vitest`, all passing)
-
-Written new for this repo: the REST layer, browser-grant auth, the trimmed
-Drizzle schema and reporting pipeline, and the entire Forge app.
+The AI engine — video understanding, defect grounding, trade
+classification, and severity triage — builds on our VergeSnag
+inspection prototype. The REST layer, browser-grant auth, the trimmed
+Drizzle schema and reporting pipeline, and the entire Forge app were
+written new for this repo.
 
 ## Quick start
 
@@ -83,10 +70,9 @@ See [forge-app/README.md](forge-app/README.md) for details.
 
 ## Status
 
-- [x] Audit of existing projects; `vergesnag` selected as reference
-- [x] `api/`: ported AI backend, REST endpoints, grants, tests (75 passing)
+- [x] `api/`: AI backend, REST endpoints, grants, tests (75 passing)
 - [x] `forge-app/`: one-page inspection UI (upload top, results bottom)
-- [x] `forge-app/`: per-defect Jira issues + Rovo agent (10 logic tests)
+- [x] `forge-app/`: per-snag Jira work orders + Rovo agent (11 logic tests)
 - [ ] API deployed to Vercel (owner: Part 2 of docs/OWNER-GUIDE.md)
 - [ ] Forge app installed (owner: Part 3 of docs/OWNER-GUIDE.md)
 - [ ] End-to-end test on the deployed pair (owner: Part 4)
